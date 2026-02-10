@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evolución de la Arquitectura de Computadoras</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Quicksand:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pastel: #b39ddb;
+            --accent-pink: #ff80ab;
+            --text-dark: #2c2c2c;
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0f4f8;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* --- BACKGROUND ANIMATION (Floating Blobs) --- */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -3;
+            overflow: hidden;
+            background: #fff0f5;
+            transition: filter 0.1s linear; /* Suaviza el cambio de color al hacer scroll */
+        }
+
+        /* Capa extra para intensificar el gradiente al hacer scroll */
+        .scroll-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(123, 31, 162, 0.15) 100%);
+            z-index: -2;
+            opacity: 0; /* Empieza invisible */
+            pointer-events: none;
+            transition: opacity 0.1s ease;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.8;
+            animation: float 20s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform;
+        }
+
+        .blob-1 {
+            width: 600px; height: 600px;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            top: -150px; left: -150px;
+        }
+        
+        .blob-2 {
+            width: 700px; height: 700px;
+            background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+            top: 30%; right: -200px;
+            animation-delay: -5s;
+        }
+
+        .blob-3 {
+            width: 500px; height: 500px;
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            bottom: -100px; left: 10%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, 80px) scale(1.05); }
+            100% { transform: translate(-40px, 40px) scale(0.95); }
+        }
+
+        /* --- MOUSE CURSOR GLOW FOLLOWER --- */
+        .cursor-glow {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            mix-blend-mode: overlay;
+            transition: width 0.3s, height 0.3s;
+        }
+
+        /* --- Header --- */
+        header {
+            text-align: center;
+            padding: 100px 20px;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            background: linear-gradient(to right, #7b1fa2, #ff4081);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 15px rgba(255, 64, 129, 0.2);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .intro {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(15px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+
+        /* --- Timeline Container --- */
+        .timeline {
+            position: relative;
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        /* Linea central */
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background: linear-gradient(to bottom, #ff9a9e 0%, #a18cd1 50%, #84fab0 100%);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -3px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+            z-index: -1;
+        }
+
+        .container {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+
+        .container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .container::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            right: -10px;
+            background-color: #fff;
+            border: 4px solid var(--accent-pink);
+            top: 30px;
+            border-radius: 50%;
+            z-index: 1;
+            box-shadow: 0 0 15px var(--accent-pink);
+            transition: background-color 0.3s;
+        }
+
+        .container:hover::after {
+            background-color: var(--accent-pink);
+        }
+
+        .left { left: 0; }
+        .right { left: 50%; }
+        .left::before { content: " "; height: 0; position: absolute; top: 25px; width: 0; z-index: 1; right: 30px; border: medium solid white; border-width: 10px 0 10px 10px; border-color: transparent transparent transparent rgba(255,255,255,0.6); }
+        .right::before { content: " "; height: 0; position: absolute; top: 25px; width: 0; z-index: 1; left: 30px; border: medium solid white; border-width: 10px 10px 10px 0; border-color: transparent rgba(255,255,255,0.6) transparent transparent; }
+        .right::after { left: -10px; }
+
+        /* --- Tarjetas (Glassmorphism) --- */
+        .content {
+            padding: 25px 30px;
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .content:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(179, 157, 219, 0.3);
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Efecto holográfico (Brillo que pasa) */
+        .content::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+            transition: 0.6s;
+        }
+        
+        .content:hover::before {
+            left: 100%;
+        }
+
+        .year-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent-pink), #ba68c8);
+            color: white;
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(255, 64, 129, 0.4);
+        }
+
+        .content h2 {
+            margin-bottom: 10px;
+            color: #4a148c;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .content p.summary {
+            font-size: 1rem;
+            color: #444;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        /* --- Detalles Desplegables --- */
+        .details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0, 1, 0, 1);
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 15px;
+            margin-top: 10px;
+        }
+
+        .details-inner {
+            padding: 20px;
+            font-size: 0.95rem;
+            color: #333;
+        }
+
+        .details h3 {
+            font-size: 1rem;
+            color: #880e4f;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-family: 'Orbitron', sans-serif;
+            border-bottom: 1px dashed #ce93d8;
+            padding-bottom: 5px;
+            display: inline-block;
+        }
+
+        .btn-expand {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid var(--primary-pastel);
+            color: #6a1b9a;
+            padding: 10px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            outline: none;
+            font-weight: bold;
+        }
+
+        .btn-expand:hover {
+            background: var(--primary-pastel);
+            color: white;
+            box-shadow: 0 0 20px var(--primary-pastel);
+            border-color: var(--primary-pastel);
+        }
+
+        /* --- Future Section --- */
+        .future-section {
+            max-width: 1000px;
+            margin: 80px auto;
+            padding: 50px;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+        }
+
+        .future-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .future-card {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            transition: all 0.3s;
+            border: 1px solid white;
+        }
+
+        .future-card:hover {
+            transform: translateY(-10px) rotate(1deg);
+            box-shadow: 0 20px 40px rgba(100, 200, 255, 0.3);
+        }
+
+        /* --- Media Queries --- */
+        @media screen and (max-width: 768px) {
+            .timeline::after { left: 31px; }
+            .container { width: 100%; padding-left: 70px; padding-right: 25px; }
+            .container::after { left: 17px; }
+            .left::before, .right::before { left: 60px; border-width: 10px 10px 10px 0; border-color: transparent rgba(255,255,255,0.6) transparent transparent; }
+            .left, .right { left: 0; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="background-container" id="bg-container">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+</div>
+
+<div class="scroll-overlay" id="scroll-overlay"></div>
+
+<div class="cursor-glow" id="cursor-glow"></div>
+
+<header>
+    <h1>ARQUITECTURA DE COMPUTADORAS</h1>
+    <div class="intro">
+        <p>Un viaje holográfico a través del tiempo: desde los engranajes victorianos hasta la inteligencia artificial del futuro. Desliza hacia abajo para profundizar en la historia.</p>
+    </div>
+</header>
+
+<div class="timeline" id="timeline-container">
+    </div>
+
+<section class="future-section">
+    <h1 style="font-size: 2.5rem; background: linear-gradient(to right, #00b0ff, #7c4dff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">FUTURO & TENDENCIAS</h1>
+    <p>La computación más allá del silicio.</p>
+    <div class="future-grid">
+        <div class="future-card">
+            <h3 style="color: #ff4081; font-family: 'Orbitron'; margin-bottom: 10px;">Computación Cuántica</h3>
+            <p>Rompiendo la dualidad binaria. Qubits que resuelven en segundos lo que hoy toma milenios.</p>
+        </div>
+        <div class="future-card">
+            <h3 style="color: #7c4dff; font-family: 'Orbitron'; margin-bottom: 10px;">Computación Neuromórfica</h3>
+            <p>Chips inspirados en el cerebro humano (Spiking Neural Networks) para una eficiencia extrema.</p>
+        </div>
+        <div class="future-card">
+            <h3 style="color: #00bcd4; font-family: 'Orbitron'; margin-bottom: 10px;">Computación Óptica</h3>
+            <p>Fotones en lugar de electrones. Velocidad de la luz con calor casi nulo.</p>
+        </div>
+    </div>
+</section>
+
+
+
+<script>
+    /* --- DATOS --- */
+    const milestones = [
+        { year: "1837", title: "La Máquina Analítica", summary: "El primer diseño de una computadora universal. Charles Babbage soñó con separar la memoria del procesamiento.", tech: "Separación funcional: 'The Mill' (CPU) y 'The Store' (Memoria). Programación mediante tarjetas perforadas.", impact: "Estableció el 'plano arquitectónico' de la computación. Anticipó la era digital por un siglo." },
+        { year: "1945", title: "El Paradigma Von Neumann", summary: "La formalización de la computadora moderna. Datos e instrucciones comparten memoria.", tech: "Aritmética, Control, Memoria unificada, Entrada, Salida. Cuello de botella: bus compartido.", impact: "Permitió que el software fuera flexible, dando origen a sistemas operativos y compiladores." },
+        { year: "1958", title: "Philco Transac S-2000", summary: "La era de la transistorización. Adiós tubos de vacío, hola electrónica sólida.", tech: "Transistores de barrera de superficie. Consumo reducido.", impact: "Las computadoras entraron en las empresas y potenciaron la carrera espacial." },
+        { year: "1964", title: "IBM System/360", summary: "La gran unificación. Compatibilidad binaria.", tech: "Microcódigo. Estandarización del Byte (8 bits).", impact: "Nació el mercado de software independiente." },
+        { year: "1964", title: "CDC 6600", summary: "El primer Supercomputador. Velocidad pura.", tech: "Scoreboarding. 10 procesadores periféricos.", impact: "Permitió simulaciones avanzadas para la ciencia." },
+        { year: "1971", title: "Intel 4004", summary: "El cerebro en un chip. Inicio de la era personal.", tech: "CPU de 4 bits en un solo chip. Tecnología MOS.", impact: "Democratizó la tecnología: PCs, calculadoras y embebidos." },
+        { year: "1976", title: "Cray-1", summary: "El monstruo vectorial. La supercomputadora icónica.", tech: "Registros vectoriales y encadenamiento (Chaining).", impact: "Revolucionó la predicción del clima y la física nuclear." },
+        { year: "1980s", title: "La Revolución RISC", summary: "Simplicidad es velocidad.", tech: "Instrucciones simples, un ciclo. Load/Store.", impact: "Base de la eficiencia de los smartphones actuales." },
+        { year: "1990", title: "IBM POWER1", summary: "Era Superescalar. Múltiples instrucciones a la vez.", tech: "Despacho simultáneo. Instrucción FMA.", impact: "Rompió la barrera de 1 instrucción por ciclo." },
+        { year: "2001", title: "IBM POWER4", summary: "Revolución Multinúcleo.", tech: "Dual-core en un chip. Interconexión rápida.", impact: "Fin de la carrera de MHz, inicio del paralelismo." },
+        { year: "2006", title: "NVIDIA G80 & CUDA", summary: "La GPU universal.", tech: "Shaders Unificados. CUDA.", impact: "Hizo posible el Deep Learning y la IA moderna." },
+        { year: "2015", title: "Google TPU", summary: "Hardware para IA.", tech: "Array Sistólico. Aritmética de baja precisión.", impact: "Habilita traducción y asistentes de voz masivos." }
+    ];
+
+    const timelineContainer = document.getElementById('timeline-container');
+
+    milestones.forEach((item, index) => {
+        const side = index % 2 === 0 ? 'left' : 'right';
+        const html = `
+            <div class="container ${side}">
+                <div class="content">
+                    <span class="year-badge">${item.year}</span>
+                    <h2>${item.title}</h2>
+                    <p class="summary">${item.summary}</p>
+                    <button class="btn-expand" onclick="toggleDetails(this)">VER DETALLES ▼</button>
+                    <div class="details">
+                        <div class="details-inner">
+                            <h3>⚡ Especificaciones</h3><p>${item.tech}</p><br>
+                            <h3>🌍 Impacto</h3><p>${item.impact}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        timelineContainer.insertAdjacentHTML('beforeend', html);
+    });
+
+    function toggleDetails(btn) {
+        const details = btn.nextElementSibling;
+        if (details.style.maxHeight) {
+            details.style.maxHeight = null;
+            btn.innerText = "VER DETALLES ▼";
+            btn.style.background = "rgba(255, 255, 255, 0.5)";
+            btn.style.color = "#6a1b9a";
+        } else {
+            details.style.maxHeight = details.scrollHeight + "px";
+            btn.innerText = "CERRAR ▲";
+            btn.style.background = "var(--primary-pastel)";
+            btn.style.color = "white";
+        }
+    }
+
+    // --- INTERACTIVIDAD SCROLL & BACKGROUND --- //
+    
+    const bgContainer = document.getElementById('bg-container');
+    const scrollOverlay = document.getElementById('scroll-overlay');
+    const blobs = document.querySelectorAll('.blob');
+
+    window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.body.scrollHeight - window.innerHeight;
+        const scrollPercent = scrollTop / docHeight; // Valor de 0 a 1
+
+        // 1. ROTACIÓN DE COLOR (HUE SHIFT)
+        // Rota los colores del fondo hasta 60 grados a medida que bajas
+        bgContainer.style.filter = `hue-rotate(${scrollPercent * 60}deg)`;
+
+        // 2. INTENSIDAD DEL GRADIENTE
+        // Aumenta la opacidad de la capa superpuesta para que se vea más "profundo"
+        scrollOverlay.style.opacity = Math.min(scrollPercent * 1.5, 0.8);
+
+        // 3. EFECTO PARALLAX EN LOS BLOBS
+        // Mueve los blobs ligeramente en dirección opuesta al scroll para profundidad
+        blobs[0].style.transform = `translateY(${scrollTop * 0.2}px)`;
+        blobs[1].style.transform = `translateY(${scrollTop * -0.1}px)`;
+        blobs[2].style.transform = `translateY(${scrollTop * 0.15}px)`;
+    });
+
+    // --- SCROLL REVEAL --- //
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.container').forEach(el => observer.observe(el));
+
+    // --- CURSOR GLOW --- //
+    const cursorGlow = document.getElementById('cursor-glow');
+    document.addEventListener('mousemove', (e) => {
+        cursorGlow.style.left = e.clientX + 'px';
+        cursorGlow.style.top = e.clientY + 'px';
+    });
+    
+    document.querySelectorAll('.content').forEach(card => {
+        card.addEventListener('mouseenter', () => {
+            cursorGlow.style.width = '700px'; cursorGlow.style.height = '700px';
+        });
+        card.addEventListener('mouseleave', () => {
+            cursorGlow.style.width = '500px'; cursorGlow.style.height = '500px';
+        });
+    });
+</script>
+
+</body>
+</html>
